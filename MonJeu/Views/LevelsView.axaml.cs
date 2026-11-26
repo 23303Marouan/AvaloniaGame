@@ -1,4 +1,4 @@
-// Views/SettingsView.axaml.cs
+// Views/LevelsView.axaml.cs
 using Avalonia.Controls;
 
 namespace MonJeu.Views;

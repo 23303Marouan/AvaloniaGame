@@ -1,4 +1,4 @@
-<!-- Views/SettingsView.axaml -->
+<!-- Views/LevelsView.axaml -->
 
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -10,7 +10,7 @@
                 VerticalAlignment="Center"
                 Spacing="15">
 
-        <TextBlock Text="Choisissez le niveau de dificulté"
+        <TextBlock Text="Choisissez le niveau de difficulté"
                    FontSize="18"
                    FontWeight="Bold"/>
 
@@ -20,7 +20,7 @@
 
             <ComboBoxItem Content="Facile"/>
             <ComboBoxItem Content="Normale"/>
-            <ComboBoxItem Content="Dificile"/>
+            <ComboBoxItem Content="Difficile"/>
 
         </ComboBox>
 
