@@ -19,6 +19,13 @@ public partial class HomeViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private void StartGame()
+    {
+        // Each click starts a new game
+        _messenger.Send(new NavigationMessage(new GameViewModel()));
+    }
+
+    [RelayCommand]
     private void NavigateToSettings()
     {
         // Envoi d'un message demandant la navigation
