@@ -1,0 +1,19 @@
+<!-- Views/GameView.axaml -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MonJeu.ViewModels"
+             x:Class="MonJeu.Views.GameView"
+             x:DataType="vm:GameViewModel">
+
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top"
+               Text="{Binding Title}"
+               FontSize="20"
+               FontWeight="Bold"
+               Margin="0,0,0,10"/>
+
+    <!-- Game board area: the map will be drawn here. -->
+    <Border Background="#2E4A2E" CornerRadius="4"/>
+  </DockPanel>
+
+</UserControl>
