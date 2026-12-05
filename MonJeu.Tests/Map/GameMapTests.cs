@@ -10,16 +10,20 @@ public class GameMapTests
     private const TileType S = TileType.Spawn;
     private const TileType B = TileType.Base;
 
-    private static GameMap CreateValidMap() => new("test", new[,]
+    private static GameMap CreateValidMap()
     {
-        { O, O, O, E },
-        { S, P, P, B },
-    });
+        TileType[,] layout = new TileType[,]
+        {
+            { O, O, O, E },
+            { S, P, P, B },
+        };
+        return new GameMap("test", layout);
+    }
 
     [Fact]
     public void Constructor_SetsNameAndDimensions()
     {
-        var map = CreateValidMap();
+        GameMap map = CreateValidMap();
 
         Assert.Equal("test", map.Name);
         Assert.Equal(4, map.Width);
@@ -29,7 +33,7 @@ public class GameMapTests
     [Fact]
     public void Constructor_FindsSpawnAndBase()
     {
-        var map = CreateValidMap();
+        GameMap map = CreateValidMap();
 
         Assert.Equal(new GridPosition(1, 0), map.Spawn);
         Assert.Equal(new GridPosition(1, 3), map.Base);
@@ -38,9 +42,9 @@ public class GameMapTests
     [Fact]
     public void Indexer_ReturnsTheTileAtThePosition()
     {
-        var map = CreateValidMap();
+        GameMap map = CreateValidMap();
 
-        var tile = map[new GridPosition(0, 3)];
+        Tile tile = map[new GridPosition(0, 3)];
 
         Assert.Equal(TileType.Empty, tile.Type);
         Assert.Equal(new GridPosition(0, 3), tile.Position);
@@ -53,7 +57,7 @@ public class GameMapTests
     [InlineData(0, 4)]
     public void Indexer_OutsideTheMap_Throws(int row, int column)
     {
-        var map = CreateValidMap();
+        GameMap map = CreateValidMap();
 
         Assert.Throws<ArgumentOutOfRangeException>(() => map[new GridPosition(row, column)]);
     }
@@ -66,7 +70,7 @@ public class GameMapTests
     [InlineData(1, 4, false)]
     public void Contains_ChecksTheMapBounds(int row, int column, bool expected)
     {
-        var map = CreateValidMap();
+        GameMap map = CreateValidMap();
 
         Assert.Equal(expected, map.Contains(new GridPosition(row, column)));
     }
@@ -74,9 +78,9 @@ public class GameMapTests
     [Fact]
     public void Tiles_EnumeratesEveryTileRowByRow()
     {
-        var map = CreateValidMap();
+        GameMap map = CreateValidMap();
 
-        var tiles = map.Tiles.ToList();
+        List<Tile> tiles = map.Tiles;
 
         Assert.Equal(8, tiles.Count);
         Assert.Equal(new GridPosition(0, 0), tiles[0].Position);
@@ -87,18 +91,18 @@ public class GameMapTests
     [Fact]
     public void Constructor_WithoutSpawn_Throws()
     {
-        var layout = new[,] { { P, P, B } };
+        TileType[,] layout = new[,] { { P, P, B } };
 
-        var exception = Assert.Throws<ArgumentException>(() => new GameMap("test", layout));
+        ArgumentException exception = Assert.Throws<ArgumentException>(() => new GameMap("test", layout));
         Assert.Contains("spawn", exception.Message);
     }
 
     [Fact]
     public void Constructor_WithTwoBases_Throws()
     {
-        var layout = new[,] { { S, P, B, B } };
+        TileType[,] layout = new[,] { { S, P, B, B } };
 
-        var exception = Assert.Throws<ArgumentException>(() => new GameMap("test", layout));
+        ArgumentException exception = Assert.Throws<ArgumentException>(() => new GameMap("test", layout));
         Assert.Contains("base", exception.Message);
     }
 
