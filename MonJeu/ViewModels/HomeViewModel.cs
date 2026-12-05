@@ -5,30 +5,32 @@ using MonJeu.Messages;
 
 namespace MonJeu.ViewModels;
 
+/// <summary>
+/// Home screen.
+/// </summary>
 public partial class HomeViewModel : ViewModelBase
 {
-    private readonly IMessenger _messenger;
-    private readonly SettingsViewModel _settingsViewModel;
-
-    public string Greeting => "Bienvenue sur l'écran d'accueil !";
+    private readonly IMessenger messenger;
+    private readonly SettingsViewModel settingsViewModel;
 
     public HomeViewModel(IMessenger messenger, SettingsViewModel settingsViewModel)
     {
-        _messenger = messenger;
-        _settingsViewModel = settingsViewModel;
+        this.messenger = messenger;
+        this.settingsViewModel = settingsViewModel;
     }
 
+    public string Greeting { get { return "Bienvenue sur l'écran d'accueil !"; } }
+
+    /// <summary>Each click starts a new game.</summary>
     [RelayCommand]
     private void StartGame()
     {
-        // Each click starts a new game
-        _messenger.Send(new NavigationMessage(new GameViewModel()));
+        messenger.Send(new NavigationMessage(new GameViewModel()));
     }
 
     [RelayCommand]
     private void NavigateToSettings()
     {
-        // Envoi d'un message demandant la navigation
-        _messenger.Send(new NavigationMessage(_settingsViewModel));
+        messenger.Send(new NavigationMessage(settingsViewModel));
     }
 }
