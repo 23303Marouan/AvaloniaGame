@@ -7,9 +7,9 @@ public class GridPositionTests
     [Fact]
     public void GetNeighbors_ReturnsTheFourOrthogonalPositions()
     {
-        var position = new GridPosition(2, 3);
+        GridPosition position = new GridPosition(2, 3);
 
-        var neighbors = position.GetNeighbors().ToList();
+        List<GridPosition> neighbors = position.GetNeighbors();
 
         Assert.Equal(4, neighbors.Count);
         Assert.Contains(new GridPosition(1, 3), neighbors);
