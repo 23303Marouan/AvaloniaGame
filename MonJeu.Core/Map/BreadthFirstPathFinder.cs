@@ -4,47 +4,49 @@ namespace MonJeu.Core.Map;
 /// Finds the shortest walkable path with a breadth-first search.
 /// Only orthogonal moves are allowed.
 /// </summary>
-public sealed class BreadthFirstPathFinder : IPathFinder
+public class BreadthFirstPathFinder : IPathFinder
 {
-    public IReadOnlyList<GridPosition> FindPath(GameMap map)
+    public List<GridPosition> FindPath(GameMap map)
     {
-        ArgumentNullException.ThrowIfNull(map);
-
-        var previous = new Dictionary<GridPosition, GridPosition>();
-        var visited = new HashSet<GridPosition> { map.Spawn };
-        var queue = new Queue<GridPosition>();
+        Dictionary<GridPosition, GridPosition> previous = new Dictionary<GridPosition, GridPosition>();
+        HashSet<GridPosition> visited = new HashSet<GridPosition>();
+        Queue<GridPosition> queue = new Queue<GridPosition>();
+        visited.Add(map.Spawn);
         queue.Enqueue(map.Spawn);
 
         while (queue.Count > 0)
         {
-            var current = queue.Dequeue();
-            if (current == map.Base)
+            GridPosition current = queue.Dequeue();
+            if (current.Equals(map.Base))
             {
                 return BuildPath(previous, map.Spawn, map.Base);
             }
 
-            foreach (var neighbor in current.GetNeighbors())
+            foreach (GridPosition neighbor in current.GetNeighbors())
             {
-                if (!map.Contains(neighbor) || !map[neighbor].IsWalkable || !visited.Add(neighbor))
+                if (map.Contains(neighbor) && map[neighbor].IsWalkable && visited.Add(neighbor))
                 {
-                    continue;
+                    previous[neighbor] = current;
+                    queue.Enqueue(neighbor);
                 }
-
-                previous[neighbor] = current;
-                queue.Enqueue(neighbor);
             }
         }
 
-        throw new InvalidOperationException($"No path connects the spawn {map.Spawn} to the base {map.Base}.");
+        throw new InvalidOperationException(String.Format(
+            "No path connects the spawn {0} to the base {1}.", map.Spawn, map.Base));
     }
 
+    /// <summary>Walks back from the end to the start, then reverses the list.</summary>
     private static List<GridPosition> BuildPath(
         Dictionary<GridPosition, GridPosition> previous, GridPosition start, GridPosition end)
     {
-        var path = new List<GridPosition> { end };
-        while (path[^1] != start)
+        List<GridPosition> path = new List<GridPosition>();
+        GridPosition current = end;
+        path.Add(current);
+        while (!current.Equals(start))
         {
-            path.Add(previous[path[^1]]);
+            current = previous[current];
+            path.Add(current);
         }
 
         path.Reverse();
