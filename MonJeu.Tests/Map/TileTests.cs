@@ -12,7 +12,7 @@ public class TileTests
     [InlineData(TileType.Base, false)]
     public void IsBuildable_IsTrueOnlyForBuildableTiles(TileType type, bool expected)
     {
-        var tile = new Tile(new GridPosition(0, 0), type);
+        Tile tile = new Tile(new GridPosition(0, 0), type);
 
         Assert.Equal(expected, tile.IsBuildable);
     }
@@ -25,7 +25,7 @@ public class TileTests
     [InlineData(TileType.Base, true)]
     public void IsWalkable_IsTrueForPathSpawnAndBase(TileType type, bool expected)
     {
-        var tile = new Tile(new GridPosition(0, 0), type);
+        Tile tile = new Tile(new GridPosition(0, 0), type);
 
         Assert.Equal(expected, tile.IsWalkable);
     }
