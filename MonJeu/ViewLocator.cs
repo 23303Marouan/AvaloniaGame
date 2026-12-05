@@ -6,16 +6,20 @@ using MonJeu.ViewModels;
 
 namespace MonJeu;
 
+/// <summary>
+/// Finds the view of a view model by its name: GameViewModel is shown by GameView.
+/// </summary>
 public class ViewLocator : IDataTemplate
 {
     public Control Build(object? data)
     {
-        if (data is null)
+        if (data == null)
+        {
             return new TextBlock { Text = "data was null" };
+        }
 
-        var name = data.GetType().FullName!.Replace("ViewModel", "View");
-        var type = Type.GetType(name);
-
+        string name = data.GetType().FullName!.Replace("ViewModel", "View");
+        Type? type = Type.GetType(name);
         if (type != null)
         {
             return (Control)Activator.CreateInstance(type)!;
