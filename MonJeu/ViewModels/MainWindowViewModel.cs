@@ -4,32 +4,34 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using MonJeu.Messages;
 
-
 namespace MonJeu.ViewModels;
 
+/// <summary>
+/// View model of the main window: the menu on the left and the current screen on the right.
+/// It receives the navigation messages sent by the screens.
+/// </summary>
 public partial class MainWindowViewModel : ViewModelBase, IRecipient<NavigationMessage>
 {
-    [ObservableProperty]
-    private ViewModelBase _currentViewModel;
+    private readonly IMessenger messenger;
+    private readonly HomeViewModel homeViewModel;
+    private readonly SettingsViewModel settingsViewModel;
+    private readonly LevelsViewModel levelsViewModel;
 
-    private readonly HomeViewModel _homeViewModel;
-    private readonly SettingsViewModel _settingsViewModel;
-    private readonly LevelsViewModel _levelsViewModel;
-    private readonly IMessenger _messenger;
+    [ObservableProperty]
+    private ViewModelBase currentViewModel;
 
     public MainWindowViewModel(IMessenger messenger)
     {
-        _messenger = messenger;
-        _messenger.Register<NavigationMessage>(this); // S'abonner aux messages
+        this.messenger = messenger;
+        messenger.Register<NavigationMessage>(this);
 
-        // Passer le messenger aux ViewModels qui en ont besoin
-        _settingsViewModel = new SettingsViewModel();
-        _homeViewModel = new HomeViewModel(_messenger, _settingsViewModel);
-        _levelsViewModel = new LevelsViewModel();
-        _currentViewModel = _homeViewModel;
+        settingsViewModel = new SettingsViewModel();
+        homeViewModel = new HomeViewModel(messenger, settingsViewModel);
+        levelsViewModel = new LevelsViewModel();
+        currentViewModel = homeViewModel;
     }
 
-    // Méthode appelée quand un NavigationMessage est reçu
+    /// <summary>Called when a navigation message is received.</summary>
     public void Receive(NavigationMessage message)
     {
         CurrentViewModel = message.Value;
@@ -38,19 +40,18 @@ public partial class MainWindowViewModel : ViewModelBase, IRecipient<NavigationM
     [RelayCommand]
     private void NavigateToHome()
     {
-        _messenger.Send(new NavigationMessage(_homeViewModel));
+        messenger.Send(new NavigationMessage(homeViewModel));
     }
 
     [RelayCommand]
     private void NavigateToSettings()
     {
-        _messenger.Send(new NavigationMessage(_settingsViewModel));
+        messenger.Send(new NavigationMessage(settingsViewModel));
     }
 
     [RelayCommand]
     private void NavigateToLevels()
     {
-        _messenger.Send(new NavigationMessage(_levelsViewModel));
+        messenger.Send(new NavigationMessage(levelsViewModel));
     }
 }
-
