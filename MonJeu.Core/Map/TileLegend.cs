@@ -5,28 +5,35 @@ namespace MonJeu.Core.Map;
 /// A custom legend can be given to the loader to read other map formats
 /// without changing the loader code.
 /// </summary>
-public sealed class TileLegend
+public class TileLegend
 {
-    private readonly Dictionary<char, TileType> _symbols;
+    /// <summary>
+    /// Default legend (class member shared by every loader): <c>.</c> buildable,
+    /// <c>#</c> path, <c>S</c> spawn, <c>B</c> base and <c>~</c> scenery.
+    /// </summary>
+    public static readonly TileLegend Default = CreateDefault();
 
-    public TileLegend(IReadOnlyDictionary<char, TileType> symbols)
+    private readonly Dictionary<char, TileType> symbols;
+
+    public TileLegend(Dictionary<char, TileType> symbols)
     {
-        ArgumentNullException.ThrowIfNull(symbols);
-        _symbols = new Dictionary<char, TileType>(symbols);
+        // Copy: changing the dictionary given later does not change the legend.
+        this.symbols = new Dictionary<char, TileType>(symbols);
     }
 
-    /// <summary>
-    /// Default legend: <c>.</c> buildable, <c>#</c> path, <c>S</c> spawn,
-    /// <c>B</c> base and <c>~</c> scenery.
-    /// </summary>
-    public static TileLegend Default { get; } = new(new Dictionary<char, TileType>
+    public bool TryGetTileType(char symbol, out TileType type)
     {
-        ['.'] = TileType.Buildable,
-        ['#'] = TileType.Path,
-        ['S'] = TileType.Spawn,
-        ['B'] = TileType.Base,
-        ['~'] = TileType.Empty,
-    });
+        return symbols.TryGetValue(symbol, out type);
+    }
 
-    public bool TryGetTileType(char symbol, out TileType type) => _symbols.TryGetValue(symbol, out type);
+    private static TileLegend CreateDefault()
+    {
+        Dictionary<char, TileType> symbols = new Dictionary<char, TileType>();
+        symbols.Add('.', TileType.Buildable);
+        symbols.Add('#', TileType.Path);
+        symbols.Add('S', TileType.Spawn);
+        symbols.Add('B', TileType.Base);
+        symbols.Add('~', TileType.Empty);
+        return new TileLegend(symbols);
+    }
 }
