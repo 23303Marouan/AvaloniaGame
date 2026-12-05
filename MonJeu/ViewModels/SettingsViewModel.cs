@@ -1,17 +1,16 @@
 // ViewModels/SettingsViewModel.cs
-
-using CommunityToolkit.Mvvm.ComponentModel;
+using System;
 using Avalonia;
 using Avalonia.Styling;
-using System;
-
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace MonJeu.ViewModels;
 
+/// <summary>
+/// Settings screen.
+/// </summary>
 public partial class SettingsViewModel : ViewModelBase
 {
-    public string InfoText => "Paramètres / Réglages";
-
     [ObservableProperty]
     private double soundVolume = 100;
 
@@ -27,22 +26,33 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private bool darkModeEnabled = false;
 
+    public string InfoText { get { return "Paramètres / Réglages"; } }
+
     partial void OnDarkModeEnabledChanged(bool value)
     {
-        if (value == true){
-            Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
+        Application? application = Application.Current;
+        if (application == null)
+        {
+            return;
         }
-        else{
-            Application.Current!.RequestedThemeVariant = ThemeVariant.Light;
+
+        if (value)
+        {
+            application.RequestedThemeVariant = ThemeVariant.Dark;
         }
-    }
-        partial void OnSoundVolumeChanged(double value)
-    {
-        Console.WriteLine($"Volume du son : {value}%");
-    }
-        partial void OnMusicVolumeChanged(double value)
-    {
-        Console.WriteLine($"Volume de la musique: {value}%");
+        else
+        {
+            application.RequestedThemeVariant = ThemeVariant.Light;
+        }
     }
 
+    partial void OnSoundVolumeChanged(double value)
+    {
+        Console.WriteLine(String.Format("Volume du son : {0}%", value));
+    }
+
+    partial void OnMusicVolumeChanged(double value)
+    {
+        Console.WriteLine(String.Format("Volume de la musique : {0}%", value));
+    }
 }
