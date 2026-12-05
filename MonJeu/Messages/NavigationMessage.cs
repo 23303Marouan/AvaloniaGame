@@ -4,9 +4,13 @@ using MonJeu.ViewModels;
 
 namespace MonJeu.Messages;
 
+/// <summary>
+/// Message sent to ask the main window to show another screen.
+/// </summary>
 public class NavigationMessage : ValueChangedMessage<ViewModelBase>
 {
-    public NavigationMessage(ViewModelBase viewModel) : base(viewModel)
+    public NavigationMessage(ViewModelBase viewModel) :
+        base(viewModel)
     {
     }
 }
