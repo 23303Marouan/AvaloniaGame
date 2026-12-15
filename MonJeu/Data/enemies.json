@@ -1,0 +1,63 @@
+// Enemy types. To add one, add an entry here and use its "id" in the waves of a level.
+// movement: "ground" (follows the path) or "flying" (straight line, only some towers can hit it).
+// resistances: part of the damage blocked (0 = none, 1 = immune) for Physical, Explosive and Magic.
+[
+  {
+    "id": "grunt",
+    "name": "Fantassin",
+    "maxHealth": 60,
+    "speed": 1.2,
+    "reward": 4,
+    "baseDamage": 1,
+    "movement": "ground",
+    "color": "#D35400",
+    "size": 0.5
+  },
+  {
+    "id": "runner",
+    "name": "Coureur",
+    "maxHealth": 35,
+    "speed": 2.1,
+    "reward": 3,
+    "baseDamage": 1,
+    "movement": "ground",
+    "color": "#F1C40F",
+    "size": 0.4
+  },
+  {
+    "id": "tank",
+    "name": "Blindé",
+    "maxHealth": 180,
+    "speed": 0.7,
+    "reward": 10,
+    "baseDamage": 3,
+    "movement": "ground",
+    "resistances": { "Physical": 0.5, "Magic": 0.2 },
+    "color": "#566573",
+    "size": 0.7
+  },
+  {
+    "id": "flyer",
+    "name": "Volant",
+    "maxHealth": 70,
+    "speed": 1.3,
+    "reward": 7,
+    "baseDamage": 2,
+    "movement": "flying",
+    "resistances": { "Physical": 0.2 },
+    "color": "#8E44AD",
+    "size": 0.45
+  },
+  {
+    "id": "boss",
+    "name": "Titan",
+    "maxHealth": 1200,
+    "speed": 0.5,
+    "reward": 120,
+    "baseDamage": 10,
+    "movement": "ground",
+    "resistances": { "Physical": 0.3, "Explosive": 0.3, "Magic": 0.3 },
+    "color": "#922B21",
+    "size": 0.9
+  }
+]
