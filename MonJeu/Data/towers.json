@@ -1,0 +1,51 @@
+// Tower types. To add one, add an entry here: no code change is needed
+// as long as it uses an existing attack ("single" or "splash") and existing effects.
+// effects: decorators added to the attack, "slow" (slowFactor, slowDuration) or "burn" (burnDamage, burnDuration).
+// levels: the first one is bought when building, the next ones are the upgrades.
+[
+  {
+    "id": "archer",
+    "name": "Archer",
+    "description": "Tir simple et rapide sur une seule cible. Touche les volants.",
+    "attack": "single",
+    "damageType": "Physical",
+    "canTargetFlying": true,
+    "color": "#A0522D",
+    "levels": [
+      { "cost": 50, "damage": 10, "range": 2.5, "fireRate": 1.6 },
+      { "cost": 45, "damage": 16, "range": 2.8, "fireRate": 1.8 },
+      { "cost": 80, "damage": 26, "range": 3.2, "fireRate": 2.0 }
+    ]
+  },
+  {
+    "id": "cannon",
+    "name": "Canon",
+    "description": "Obus explosif : dégâts de zone. Ne touche pas les volants.",
+    "attack": "splash",
+    "damageType": "Explosive",
+    "canTargetFlying": false,
+    "parameters": { "splashRadius": 1.1 },
+    "color": "#2C3E50",
+    "levels": [
+      { "cost": 80, "damage": 22, "range": 2.2, "fireRate": 0.6 },
+      { "cost": 70, "damage": 36, "range": 2.4, "fireRate": 0.65 },
+      { "cost": 120, "damage": 58, "range": 2.7, "fireRate": 0.75 }
+    ]
+  },
+  {
+    "id": "frost",
+    "name": "Givre",
+    "description": "Ralentit sa cible de moitié pendant 1,5 s. Touche les volants.",
+    "attack": "single",
+    "effects": [ "slow" ],
+    "damageType": "Magic",
+    "canTargetFlying": true,
+    "parameters": { "slowFactor": 0.5, "slowDuration": 1.5 },
+    "color": "#3498DB",
+    "levels": [
+      { "cost": 60, "damage": 4, "range": 2.3, "fireRate": 1.0 },
+      { "cost": 50, "damage": 7, "range": 2.6, "fireRate": 1.2 },
+      { "cost": 90, "damage": 11, "range": 3.0, "fireRate": 1.4 }
+    ]
+  }
+]
