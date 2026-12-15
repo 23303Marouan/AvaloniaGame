@@ -1,0 +1,31 @@
+// Second level: a longer path, but harder waves.
+{
+  "name": "Serpent",
+  "description": "Un long chemin en lacets, des vagues plus nombreuses et plus résistantes.",
+  "map": "serpent.txt",
+  "startingGold": 180,
+  "baseHealth": 20,
+  "waves": [
+    { "bonusGold": 20, "groups": [ { "enemy": "runner", "count": 10, "interval": 0.8 } ] },
+    { "bonusGold": 25, "groups": [
+        { "enemy": "grunt", "count": 12, "interval": 0.9 } ] },
+    { "bonusGold": 30, "healthMultiplier": 1.15, "groups": [
+        { "enemy": "flyer", "count": 6, "interval": 1.4 },
+        { "enemy": "grunt", "count": 10, "interval": 0.8, "delay": 3 } ] },
+    { "bonusGold": 35, "healthMultiplier": 1.25, "groups": [
+        { "enemy": "tank", "count": 6, "interval": 2.0 },
+        { "enemy": "runner", "count": 12, "interval": 0.5, "delay": 6 } ] },
+    { "bonusGold": 40, "healthMultiplier": 1.4, "groups": [
+        { "enemy": "flyer", "count": 12, "interval": 0.9 },
+        { "enemy": "tank", "count": 5, "interval": 2.0, "delay": 4 } ] },
+    { "bonusGold": 50, "healthMultiplier": 1.6, "groups": [
+        { "enemy": "grunt", "count": 20, "interval": 0.5 },
+        { "enemy": "tank", "count": 8, "interval": 1.5, "delay": 4 },
+        { "enemy": "flyer", "count": 10, "interval": 1.0, "delay": 8 } ] },
+    { "bonusGold": 0, "healthMultiplier": 1.8, "groups": [
+        { "enemy": "boss", "count": 2, "interval": 12, "delay": 2 },
+        { "enemy": "tank", "count": 8, "interval": 1.5 },
+        { "enemy": "flyer", "count": 12, "interval": 0.8, "delay": 5 },
+        { "enemy": "runner", "count": 20, "interval": 0.4, "delay": 10 } ] }
+  ]
+}
