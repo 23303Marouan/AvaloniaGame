@@ -5,60 +5,8 @@
              x:Class="MonJeu.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
 
-    <StackPanel HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Spacing="15">
-
-        <TextBlock Text="PARAMÈTRES"
-                   FontSize="26"
-                   FontWeight="Bold"/>
-
-        <!-- Volume des effets sonores -->
-        <TextBlock Text="Volume des effets sonores"/>
-
-        <StackPanel Orientation="Horizontal" Spacing="5">
-                <Slider Minimum="0"
-                        Maximum="100"
-                        Value="{Binding SoundVolume}"
-                        Width="200"/>
-
-                <TextBlock Text="{Binding SoundVolume, StringFormat='{}{0:0}%'}"
-                        VerticalAlignment="Center"/>
-        </StackPanel>
-
-        <!-- Volume de la musique -->
-        <TextBlock Text="Volume de la musique"/>
-
-        <StackPanel Orientation="Horizontal" Spacing="5">
-                <Slider Minimum="0"
-                        Maximum="100"
-                        Value="{Binding MusicVolume}"
-                        Width="200"/>
-
-                <TextBlock Text="{Binding MusicVolume, StringFormat='{}{0:0}%'}"
-                        VerticalAlignment="Center"/>
-        </StackPanel>
-
-        <!-- Autres paramètres -->
-        <CheckBox Content="Afficher les effets visuels"
-                  IsChecked="{Binding VisualEffectsEnabled}"/>
-
-        <CheckBox Content="Mode plein écran"
-                  IsChecked="{Binding FullscreenEnabled}"/>
-
-        <CheckBox Content="Mode sombre"
-                  IsChecked="{Binding DarkModeEnabled}"/>
-
-        <TextBlock Text="Langue / Language"
-                   FontSize="18"
-                   FontWeight="Bold"/>
-
-        <ComboBox SelectedIndex="0"
-                  Width="200">
-            <ComboBoxItem Content="Français"/>
-            <ComboBoxItem Content="English"/>
-        </ComboBox>
-
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="15">
+        <TextBlock Text="{Binding InfoText}" FontSize="26" FontWeight="Bold"/>
+        <CheckBox Content="Mode sombre" IsChecked="{Binding DarkModeEnabled}"/>
     </StackPanel>
-
 </UserControl>

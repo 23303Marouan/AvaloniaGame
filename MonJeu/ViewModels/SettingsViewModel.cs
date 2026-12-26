@@ -1,58 +1,29 @@
-// ViewModels/SettingsViewModel.cs
-using System;
-using Avalonia;
-using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MonJeu.Services;
 
 namespace MonJeu.ViewModels;
 
 /// <summary>
-/// Settings screen.
+/// Settings screen. It changes the theme through <see cref="IThemeService"/>:
+/// the view model never touches Avalonia itself.
 /// </summary>
 public partial class SettingsViewModel : ViewModelBase
 {
-    [ObservableProperty]
-    private double soundVolume = 100;
+    private readonly IThemeService themeService;
 
     [ObservableProperty]
-    private double musicVolume = 100;
+    private bool darkModeEnabled;
 
-    [ObservableProperty]
-    private bool visualEffectsEnabled = true;
+    public SettingsViewModel(IThemeService themeService)
+    {
+        this.themeService = themeService;
+        darkModeEnabled = themeService.IsDarkMode;
+    }
 
-    [ObservableProperty]
-    private bool fullscreenEnabled = false;
-
-    [ObservableProperty]
-    private bool darkModeEnabled = false;
-
-    public string InfoText { get { return "Paramètres / Réglages"; } }
+    public string InfoText { get { return "Paramètres"; } }
 
     partial void OnDarkModeEnabledChanged(bool value)
     {
-        Application? application = Application.Current;
-        if (application == null)
-        {
-            return;
-        }
-
-        if (value)
-        {
-            application.RequestedThemeVariant = ThemeVariant.Dark;
-        }
-        else
-        {
-            application.RequestedThemeVariant = ThemeVariant.Light;
-        }
-    }
-
-    partial void OnSoundVolumeChanged(double value)
-    {
-        Console.WriteLine(String.Format("Volume du son : {0}%", value));
-    }
-
-    partial void OnMusicVolumeChanged(double value)
-    {
-        Console.WriteLine(String.Format("Volume de la musique : {0}%", value));
+        themeService.IsDarkMode = value;
     }
 }

@@ -1,57 +1,58 @@
-// ViewModels/MainWindowViewModel.cs
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using CommunityToolkit.Mvvm.Messaging;
-using MonJeu.Messages;
+using MonJeu.Services;
 
 namespace MonJeu.ViewModels;
 
 /// <summary>
-/// View model of the main window: the menu on the left and the current screen on the right.
-/// It receives the navigation messages sent by the screens.
+/// View model of the main window: the menu on the left and the current
+/// screen on the right (given by the navigation service).
 /// </summary>
-public partial class MainWindowViewModel : ViewModelBase, IRecipient<NavigationMessage>
+public partial class MainWindowViewModel : ViewModelBase
 {
-    private readonly IMessenger messenger;
-    private readonly HomeViewModel homeViewModel;
-    private readonly SettingsViewModel settingsViewModel;
+    private readonly NavigationService navigation;
     private readonly LevelsViewModel levelsViewModel;
+    private readonly HighScoresViewModel highScoresViewModel;
+    private readonly SettingsViewModel settingsViewModel;
 
-    [ObservableProperty]
-    private ViewModelBase currentViewModel;
-
-    public MainWindowViewModel(IMessenger messenger)
+    /// <remarks>The screens are created by the composition root (App) and given here.</remarks>
+    public MainWindowViewModel(
+        NavigationService navigation,
+        LevelsViewModel levelsViewModel,
+        HighScoresViewModel highScoresViewModel,
+        SettingsViewModel settingsViewModel)
     {
-        this.messenger = messenger;
-        messenger.Register<NavigationMessage>(this);
-
-        settingsViewModel = new SettingsViewModel();
-        homeViewModel = new HomeViewModel(messenger, settingsViewModel);
-        levelsViewModel = new LevelsViewModel();
-        currentViewModel = homeViewModel;
+        this.navigation = navigation;
+        this.levelsViewModel = levelsViewModel;
+        this.highScoresViewModel = highScoresViewModel;
+        this.settingsViewModel = settingsViewModel;
     }
 
-    /// <summary>Called when a navigation message is received.</summary>
-    public void Receive(NavigationMessage message)
-    {
-        CurrentViewModel = message.Value;
-    }
+    /// <summary>The window is bound to Navigation.CurrentPage.</summary>
+    public NavigationService Navigation { get { return navigation; } }
 
     [RelayCommand]
     private void NavigateToHome()
     {
-        messenger.Send(new NavigationMessage(homeViewModel));
+        navigation.GoHome();
     }
 
     [RelayCommand]
     private void NavigateToSettings()
     {
-        messenger.Send(new NavigationMessage(settingsViewModel));
+        navigation.NavigateTo(settingsViewModel);
     }
 
     [RelayCommand]
     private void NavigateToLevels()
     {
-        messenger.Send(new NavigationMessage(levelsViewModel));
+        levelsViewModel.Reload();
+        navigation.NavigateTo(levelsViewModel);
+    }
+
+    [RelayCommand]
+    private void NavigateToHighScores()
+    {
+        highScoresViewModel.Reload();
+        navigation.NavigateTo(highScoresViewModel);
     }
 }

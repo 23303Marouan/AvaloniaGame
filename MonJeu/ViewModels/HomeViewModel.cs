@@ -1,7 +1,5 @@
-// ViewModels/HomeViewModel.cs
 using CommunityToolkit.Mvvm.Input;
-using CommunityToolkit.Mvvm.Messaging;
-using MonJeu.Messages;
+using MonJeu.Services;
 
 namespace MonJeu.ViewModels;
 
@@ -10,27 +8,36 @@ namespace MonJeu.ViewModels;
 /// </summary>
 public partial class HomeViewModel : ViewModelBase
 {
-    private readonly IMessenger messenger;
-    private readonly SettingsViewModel settingsViewModel;
+    private readonly INavigationService navigation;
+    private readonly LevelsViewModel levelsViewModel;
+    private readonly HighScoresViewModel highScoresViewModel;
 
-    public HomeViewModel(IMessenger messenger, SettingsViewModel settingsViewModel)
+    public HomeViewModel(
+        INavigationService navigation,
+        LevelsViewModel levelsViewModel,
+        HighScoresViewModel highScoresViewModel)
     {
-        this.messenger = messenger;
-        this.settingsViewModel = settingsViewModel;
+        this.navigation = navigation;
+        this.levelsViewModel = levelsViewModel;
+        this.highScoresViewModel = highScoresViewModel;
     }
 
-    public string Greeting { get { return "Bienvenue sur l'écran d'accueil !"; } }
+    public string Greeting { get { return "Tower Defense"; } }
 
-    /// <summary>Each click starts a new game.</summary>
+    public string Subtitle { get { return "Empêchez les vagues d'ennemis d'atteindre votre base !"; } }
+
+    /// <summary>The player first chooses the level.</summary>
     [RelayCommand]
     private void StartGame()
     {
-        messenger.Send(new NavigationMessage(new GameViewModel()));
+        levelsViewModel.Reload();
+        navigation.NavigateTo(levelsViewModel);
     }
 
     [RelayCommand]
-    private void NavigateToSettings()
+    private void ShowHighScores()
     {
-        messenger.Send(new NavigationMessage(settingsViewModel));
+        highScoresViewModel.Reload();
+        navigation.NavigateTo(highScoresViewModel);
     }
 }

@@ -2,18 +2,233 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:MonJeu.ViewModels"
+             xmlns:conv="using:MonJeu.Converters"
+             xmlns:targeting="using:MonJeu.Core.Targeting"
              x:Class="MonJeu.Views.GameView"
              x:DataType="vm:GameViewModel">
 
-  <DockPanel>
-    <TextBlock DockPanel.Dock="Top"
-               Text="{Binding Title}"
-               FontSize="20"
-               FontWeight="Bold"
-               Margin="0,0,0,10"/>
+  <UserControl.Resources>
+    <conv:TileTypeToBrushConverter x:Key="TileTypeToBrush"/>
+    <conv:HexToBrushConverter x:Key="HexToBrush"/>
+  </UserControl.Resources>
 
-    <!-- Game board area: the map will be drawn here. -->
-    <Border Background="#2E4A2E" CornerRadius="4"/>
+  <DockPanel>
+    <!-- Top bar: game state and main actions -->
+    <Border DockPanel.Dock="Top" Padding="8" Margin="0,0,0,8" CornerRadius="6" Background="#22000000">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+          <Button Content="Lancer la vague" Command="{Binding StartWaveCommand}" Classes="accent"/>
+          <Button Content="{Binding PauseText}" Command="{Binding TogglePauseCommand}"/>
+          <Button Content="{Binding SpeedText}" Command="{Binding ToggleSpeedCommand}"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="24" VerticalAlignment="Center">
+          <TextBlock Text="{Binding LevelName}" FontWeight="Bold" FontSize="18"/>
+          <TextBlock VerticalAlignment="Center">
+            <Run Text="Base :"/>
+            <Run Text="{Binding BaseHealth}" FontWeight="Bold"/>
+            <Run Text="/"/>
+            <Run Text="{Binding MaxBaseHealth}"/>
+            <Run Text="PV"/>
+          </TextBlock>
+          <TextBlock VerticalAlignment="Center">
+            <Run Text="Or :"/>
+            <Run Text="{Binding Gold}" FontWeight="Bold" Foreground="Goldenrod"/>
+          </TextBlock>
+          <TextBlock Text="{Binding WaveText}" VerticalAlignment="Center"/>
+          <TextBlock VerticalAlignment="Center">
+            <Run Text="Score :"/>
+            <Run Text="{Binding Score}" FontWeight="Bold"/>
+          </TextBlock>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Status line -->
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusMessage}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+
+    <!-- Side panel: shop, selected tower, spells -->
+    <ScrollViewer DockPanel.Dock="Right" Width="270" Margin="8,0,0,0">
+      <StackPanel Spacing="12">
+        <TextBlock Text="Boutique" FontWeight="Bold" FontSize="16"/>
+        <ListBox ItemsSource="{Binding Shop}" SelectedItem="{Binding SelectedShopItem}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ShopItemViewModel">
+              <Grid ColumnDefinitions="Auto,*,Auto" Opacity="{Binding Opacity}">
+                <Border Grid.Column="0" Width="22" Height="22" CornerRadius="4" Margin="0,0,8,0"
+                        Background="{Binding Color, Converter={StaticResource HexToBrush}}"/>
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding Description}" FontSize="11" TextWrapping="Wrap" Opacity="0.8"/>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding CostText}" Margin="8,0,0,0" VerticalAlignment="Center"
+                           Foreground="Goldenrod" FontWeight="Bold"/>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Selected tower: stats, targeting strategy, upgrade and sell -->
+        <Border IsVisible="{Binding HasSelectedTower}" Padding="10" CornerRadius="6" Background="#22000000">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding SelectedTower.Name, FallbackValue=''}" FontWeight="Bold" FontSize="16"/>
+            <TextBlock Text="{Binding SelectedTower.StatsText, FallbackValue=''}" TextWrapping="Wrap" FontSize="12"/>
+            <TextBlock Text="Ciblage" FontWeight="SemiBold"/>
+            <ComboBox HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding TargetingOptions}" SelectedItem="{Binding SelectedTargeting}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="targeting:ITargetingStrategy">
+                  <TextBlock Text="{Binding Name}"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Content="{Binding SelectedTower.UpgradeText, FallbackValue=''}" Command="{Binding UpgradeTowerCommand}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+            <Button Content="{Binding SelectedTower.SellText, FallbackValue=''}" Command="{Binding SellTowerCommand}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="Sorts" FontWeight="Bold" FontSize="16"/>
+        <ItemsControl ItemsSource="{Binding Spells}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SpellViewModel">
+              <Button Content="{Binding Label}" Command="{Binding CastCommand}" ToolTip.Tip="{Binding Description}"
+                      HorizontalAlignment="Stretch" Margin="0,0,0,6"/>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Text="Clic gauche : construire / sélectionner. Clic droit : annuler." FontSize="11" TextWrapping="Wrap" Opacity="0.7"/>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Board, scaled to the available space -->
+    <Panel>
+      <Viewbox Stretch="Uniform">
+        <Panel x:Name="Board" Width="{Binding BoardWidth}" Height="{Binding BoardHeight}"
+               Background="Transparent" PointerPressed="OnBoardPointerPressed">
+
+          <ItemsControl ItemsSource="{Binding Tiles}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="{Binding Columns}" Rows="{Binding Rows}"/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TileViewModel">
+                <Border Width="40" Height="40" BorderBrush="#33000000" BorderThickness="0.5"
+                        Background="{Binding Type, Converter={StaticResource TileTypeToBrush}}">
+                  <TextBlock Text="{Binding Label}" Foreground="White" FontWeight="Bold"
+                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <!-- Range of the selected tower -->
+          <Ellipse IsVisible="{Binding HasSelectedTower}" IsHitTestVisible="False"
+                   HorizontalAlignment="Left" VerticalAlignment="Top"
+                   Width="{Binding SelectedTower.RangeDiameter, FallbackValue=0}"
+                   Height="{Binding SelectedTower.RangeDiameter, FallbackValue=0}"
+                   Margin="{Binding SelectedTower.RangeMargin, FallbackValue=0}"
+                   Fill="#22FFFFFF" Stroke="#AAFFFFFF" StrokeThickness="1"/>
+
+          <ItemsControl ItemsSource="{Binding Towers}" IsHitTestVisible="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <Panel/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TowerViewModel">
+                <Panel Width="{Binding Size}" Height="{Binding Size}" Margin="{Binding Margin}"
+                       HorizontalAlignment="Left" VerticalAlignment="Top">
+                  <Border Margin="5" CornerRadius="6" BorderThickness="2" BorderBrush="#66000000"
+                          Background="{Binding Color, Converter={StaticResource HexToBrush}}">
+                    <TextBlock Text="{Binding LevelText}" Foreground="White" FontWeight="Bold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <Border Margin="3" CornerRadius="7" BorderThickness="2" BorderBrush="White"
+                          IsVisible="{Binding IsSelected}"/>
+                </Panel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <ItemsControl ItemsSource="{Binding Enemies}" IsHitTestVisible="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <Panel/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:EnemyViewModel">
+                <Panel Width="{Binding Size}" Height="{Binding Size}" Margin="{Binding Margin}"
+                       HorizontalAlignment="Left" VerticalAlignment="Top">
+                  <!-- Shadow under the flying enemies -->
+                  <Ellipse IsVisible="{Binding IsFlying}" Fill="#55000000" Margin="2,6,-2,-6"/>
+                  <Ellipse Fill="{Binding Color, Converter={StaticResource HexToBrush}}"
+                           Stroke="Black" StrokeThickness="1"/>
+                  <Ellipse IsVisible="{Binding IsSlowed}" Stroke="#5DADE2" StrokeThickness="3" Margin="-2"/>
+                  <Ellipse IsVisible="{Binding IsBurning}" Stroke="OrangeRed" StrokeThickness="2" Margin="-4"/>
+                  <Border Height="4" VerticalAlignment="Top" Margin="0,-7,0,0" Background="#AA000000"/>
+                  <Border Height="4" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,-7,0,0"
+                          Width="{Binding HealthWidth}" Background="LimeGreen"/>
+                </Panel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <ItemsControl ItemsSource="{Binding Impacts}" IsHitTestVisible="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <Panel/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ImpactViewModel">
+                <Ellipse Width="{Binding Diameter}" Height="{Binding Diameter}" Margin="{Binding Margin}"
+                         HorizontalAlignment="Left" VerticalAlignment="Top" Opacity="{Binding Opacity}"
+                         Fill="#88FF7F27" Stroke="OrangeRed" StrokeThickness="3"/>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <ItemsControl ItemsSource="{Binding Shots}" IsHitTestVisible="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <Panel/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ShotViewModel">
+                <Line StartPoint="{Binding Start}" EndPoint="{Binding End}" StrokeThickness="3"
+                      Stroke="{Binding Color, Converter={StaticResource HexToBrush}}" Opacity="{Binding Opacity}"/>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Panel>
+      </Viewbox>
+
+      <!-- End of game -->
+      <Border IsVisible="{Binding IsGameOver}" Background="#CC000000" CornerRadius="8"
+              HorizontalAlignment="Center" VerticalAlignment="Center" Padding="30">
+        <StackPanel Spacing="12" Width="300">
+          <TextBlock Text="{Binding ResultTitle}" FontSize="32" FontWeight="Bold" Foreground="White"
+                     HorizontalAlignment="Center"/>
+          <TextBlock Foreground="White" HorizontalAlignment="Center" FontSize="18">
+            <Run Text="Score :"/>
+            <Run Text="{Binding Score}" FontWeight="Bold"/>
+          </TextBlock>
+          <TextBlock Text="Votre nom" Foreground="White"/>
+          <TextBox Text="{Binding PlayerName}" MaxLength="20"/>
+          <Button Content="Enregistrer le score" Command="{Binding SaveScoreCommand}" HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center" Classes="accent"/>
+          <Button Content="Retour au menu" Command="{Binding BackToMenuCommand}" HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center" Background="#EEEEEE" Foreground="Black"/>
+        </StackPanel>
+      </Border>
+    </Panel>
   </DockPanel>
 
 </UserControl>
