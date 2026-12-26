@@ -1,0 +1,47 @@
+<!-- Views/HighScoresView.axaml -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MonJeu.ViewModels"
+             x:Class="MonJeu.Views.HighScoresView"
+             x:DataType="vm:HighScoresViewModel">
+
+    <StackPanel HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Width="560"
+                Spacing="12">
+
+        <TextBlock Text="Meilleurs scores"
+                   FontSize="22"
+                   FontWeight="Bold"/>
+
+        <TextBlock Text="Aucun score enregistré pour le moment. Terminez une partie pour apparaître ici !"
+                   IsVisible="{Binding IsEmpty}"
+                   TextWrapping="Wrap"/>
+
+        <Grid ColumnDefinitions="40,*,100,100,110,90" IsVisible="{Binding !IsEmpty}" Opacity="0.7">
+            <TextBlock Grid.Column="0" Text="#"/>
+            <TextBlock Grid.Column="1" Text="Joueur"/>
+            <TextBlock Grid.Column="2" Text="Score"/>
+            <TextBlock Grid.Column="3" Text="Niveau"/>
+            <TextBlock Grid.Column="4" Text="Résultat"/>
+            <TextBlock Grid.Column="5" Text="Date"/>
+        </Grid>
+
+        <ItemsControl ItemsSource="{Binding Entries}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:HighScoreItemViewModel">
+                    <Grid ColumnDefinitions="40,*,100,100,110,90" Margin="0,4">
+                        <TextBlock Grid.Column="0" Text="{Binding Rank}" FontWeight="Bold"/>
+                        <TextBlock Grid.Column="1" Text="{Binding PlayerName}"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Score}" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="3" Text="{Binding Level}"/>
+                        <TextBlock Grid.Column="4" Text="{Binding Result}"/>
+                        <TextBlock Grid.Column="5" Text="{Binding Date}"/>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+    </StackPanel>
+
+</UserControl>
