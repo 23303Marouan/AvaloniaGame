@@ -5,28 +5,35 @@
              x:Class="MonJeu.Views.HomeView"
              x:DataType="vm:HomeViewModel">
 
-    <StackPanel Spacing="20">
-    
+    <StackPanel Spacing="20" VerticalAlignment="Center">
 
         <TextBlock  Text="{Binding Greeting}"
-                    VerticalAlignment="Center"
                     HorizontalAlignment="Center"
-                    FontSize="24"
+                    FontSize="36"
                     FontWeight="Bold"/>
+
+        <TextBlock  Text="{Binding Subtitle}"
+                    HorizontalAlignment="Center"
+                    FontSize="16"/>
 
         <Button Content="Jouer"
                 Command="{Binding StartGameCommand}"
                 HorizontalAlignment="Center"
                 FontSize="20"
-                Padding="40,10"/>
+                Padding="40,10"
+                Classes="accent"/>
+
+        <Button Content="Meilleurs scores"
+                Command="{Binding ShowHighScoresCommand}"
+                HorizontalAlignment="Center"
+                FontSize="16"
+                Padding="30,8"/>
 
         <Image  Source="/Assets/bls-logo.png"
-                VerticalAlignment="Top"
-                HorizontalAlignment="Right"
+                HorizontalAlignment="Center"
                 Width="100"
                 Stretch="Uniform"/>
 
-    
     </StackPanel>
 
 </UserControl>
