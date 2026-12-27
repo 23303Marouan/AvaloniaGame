@@ -8,23 +8,38 @@
 
     <StackPanel HorizontalAlignment="Center"
                 VerticalAlignment="Center"
+                Width="460"
                 Spacing="15">
 
-        <TextBlock Text="Choisissez le niveau de difficulté"
-                   FontSize="18"
+        <TextBlock Text="Choisissez un niveau"
+                   FontSize="22"
                    FontWeight="Bold"/>
 
-        <ComboBox SelectedIndex="0"
-                  Width="200"
-                  HorizontalAlignment="Left">
+        <ListBox ItemsSource="{Binding Levels}"
+                 SelectedItem="{Binding SelectedLevel}">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:LevelItemViewModel">
+                    <StackPanel Spacing="2" Margin="0,4">
+                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Details}" FontSize="12" Opacity="0.7"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
 
-            <ComboBoxItem Content="Facile"/>
-            <ComboBoxItem Content="Normale"/>
-            <ComboBoxItem Content="Difficile"/>
+        <TextBlock Text="{Binding ErrorMessage}"
+                   IsVisible="{Binding HasError}"
+                   Foreground="Red"
+                   TextWrapping="Wrap"/>
 
-        </ComboBox>
+        <Button Content="Jouer"
+                Command="{Binding PlayCommand}"
+                HorizontalAlignment="Center"
+                FontSize="18"
+                Padding="40,8"
+                Classes="accent"/>
 
     </StackPanel>
 
 </UserControl>
-
